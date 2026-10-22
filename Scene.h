@@ -9,13 +9,13 @@
 #include "Triangle.h"
 #include "Light.h"
 #include "HitRecord.h"
-
+#include "Sphere.h"
 
 
 class Scene {
 public:
-    std::vector<Material>   materials;
     std::vector<Triangle>   triangles;
+    std::vector<Sphere>    spheres;
     std::vector<PointLight> lights;
 
     bool intersect(const Ray& r, HitRecord& hit) const;  // closest hit

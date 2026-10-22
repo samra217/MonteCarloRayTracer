@@ -5,16 +5,14 @@
 #define RAY_H
 #include "glm/glm.hpp"
 
-enum RayType {
-    LIGHT = 1,
-    CAMERA = -1,
-    SHADOW = 0
-};
+
+
 
 class Ray {
 public:
-    Ray() = delete;
-    Ray(glm::vec3 origin_, glm::vec3 direction_, RayType type_) : origin(origin_), direction(direction_), type(type_) {}
+    Ray(glm::vec3 origin_, glm::vec3 direction_,  const Ray* prevRay = nullptr, bool isShadow = false) : origin(origin_), direction(direction_), prevRay(prevRay), isShadow(isShadow) {}
+
+
 
     glm::vec3 at(float t) const {
         return origin + direction * t;
@@ -27,7 +25,9 @@ public:
 private:
     glm::vec3 origin;
     glm::vec3 direction;
-    RayType type;
+    const Ray* prevRay;
+    bool isShadow;
+
 
 };
 

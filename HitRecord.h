@@ -10,7 +10,7 @@ struct HitRecord {
     float t;
     glm::vec3 point;
     glm::vec3 normal;
-    int material_index;
+    const Material* material;
 };
 
 #endif //HITRECORD_H

@@ -9,12 +9,12 @@
 struct Triangle {
     glm::vec3 v0,v1,v2;
     glm::vec3 normal;
-    int material_index;
+    Material material;
 
-    Triangle(glm::vec3 a, glm::vec3 b, glm::vec3 c, int mat)
+    Triangle(glm::vec3 a, glm::vec3 b, glm::vec3 c, const Material& mat)
      : v0(a), v1(b), v2(c),
        normal(glm::normalize(glm::cross(b - a, c - a))),
-       material_index(mat) {}
+       material(mat) {}
 
     float intersect(const Ray& ray) const {
         //Möler-Trumbore ray-triangle intersect

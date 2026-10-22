@@ -10,7 +10,14 @@
 
 struct Material {
     glm::vec3 color;
-    bool mirror = false;
-    glm::vec3 emission{0.0f};
+    enum MaterialType {Lambertian, Mirror};
+    MaterialType type;
+
+    Material(const glm::vec3& color, MaterialType type) : color(color), type(type) {};
 };
+
+
+
+
+
 #endif //MATERIAL_H

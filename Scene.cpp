@@ -4,6 +4,7 @@
 
 #include "Scene.h"
 
+#include "Sphere.h"
 
 
 bool Scene::intersect(const Ray& r, HitRecord& hit) const {
@@ -12,8 +13,18 @@ bool Scene::intersect(const Ray& r, HitRecord& hit) const {
         float t = tri.intersect(r);
         if (t < hit.t) {
             hit.t = t;
+            hit.point = r.at(t);
             hit.normal = tri.normal;
-            hit.material_index = tri.material_index;
+            hit.material = &tri.material;
+        }
+    }
+    for (const Sphere& sphere : spheres) {
+        float t = sphere.intersect(r);
+        if ( t < hit.t) {
+            hit.t = t;
+            hit.point = r.at(t);
+            hit.normal = glm::normalize(hit.point - sphere.center);
+            hit.material = &sphere.material;
         }
     }
     if (hit.t == INFINITY) return false;
