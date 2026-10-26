@@ -22,4 +22,9 @@ find_path(STB_INCLUDE_DIRS "stb_image_write.h")
 target_include_directories(BDPT PRIVATE ${STB_INCLUDE_DIRS})
 
 
+find_package(OpenMP REQUIRED)
+target_link_libraries(BDPT PRIVATE OpenMP::OpenMP_CXX)
+target_link_options(BDPT PRIVATE -fopenmp)
+target_link_libraries(BDPT PRIVATE gomp)
+
 

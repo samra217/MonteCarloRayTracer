@@ -16,9 +16,11 @@ public:
     int width, height;
 
     Camera(glm::vec3 eye_, glm::vec3 c0_, glm::vec3 c1_, glm::vec3 c2_, glm::vec3 c3_, int width_, int height_)
-        : eye(eye_), c0(c0_), c1(c1_), c2(c2_), c3(c3_), width(width_), height(height_), mt(std::random_device()()), dist(0.0f,1.0f) {}
+        : eye(eye_), c0(c0_), c1(c1_), c2(c2_), c3(c3_), width(width_), height(height_) {}
 
     std::vector<Ray> generateRays(int x, int y, int amount) const {
+        thread_local std::mt19937 mt{std::random_device{}()};
+        std::uniform_real_distribution<float> dist{0.0f,1.0f};
         std::vector<Ray> rays;
         rays.reserve(amount);
         for (int i = 0; i < amount; ++i) {
@@ -30,10 +32,7 @@ public:
         return rays;
     }
 
-private:
 
-    mutable std::mt19937 mt;
-    mutable std::uniform_real_distribution<float> dist;
 
 };
 

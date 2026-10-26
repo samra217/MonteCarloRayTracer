@@ -22,6 +22,7 @@ public:
     glm::vec3 getDirection() const { return direction; };
 
 
+
 private:
     glm::vec3 origin;
     glm::vec3 direction;

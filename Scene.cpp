@@ -6,7 +6,7 @@
 
 #include "Sphere.h"
 
-
+constexpr float SAMPLES_PER_POINT = 32;
 bool Scene::intersect(const Ray& r, HitRecord& hit) const {
     hit.t = INFINITY;
     for (const Triangle& tri : triangles) {
@@ -27,7 +27,86 @@ bool Scene::intersect(const Ray& r, HitRecord& hit) const {
             hit.material = &sphere.material;
         }
     }
+    for (const AreaLight& areaLight : lights) {
+        float t1 = areaLight.tri1.intersect(r);
+        float t2 = INFINITY;
+        if (t1 < hit.t) {
+            hit.t = t1;
+            hit.point = r.at(t1);
+            hit.normal = areaLight.tri1.normal;
+            hit.material = &areaLight.tri1.material;
+        }
+        else {
+            t2 = areaLight.tri2.intersect(r);
+        }
+        if (t2 < hit.t) {
+            hit.t = t2;
+            hit.point = r.at(t2);
+            hit.normal = areaLight.tri2.normal;
+            hit.material = &areaLight.tri2.material;
+        }
+    }
     if (hit.t == INFINITY) return false;
-    hit.point = r.at(hit.t);
     return true;
+}
+
+
+
+
+glm::vec3 Scene::trace(const Ray& ray, int depth, bool countEmission) {
+    HitRecord hit;
+    if (!intersect(ray, hit))
+        return glm::vec3(0.0f);                      // missed everything: black
+    const Material mat = *hit.material;
+
+    if (mat.type == Material::LightSource) {
+        return countEmission ? mat.color : glm::vec3(0.0f);
+    }
+
+
+    if (glm::dot(hit.normal, ray.getDirection()) > 0.0f) hit.normal = -hit.normal;
+
+    if (mat.type == Material::Mirror) {
+        if (depth > 8) {
+            return glm::vec3(0.0f);
+        }
+        glm::vec3 reflected = glm::normalize(glm::reflect(ray.getDirection(), hit.normal));
+        Ray reflectedRay{hit.point +1e-4f*hit.normal, reflected, &ray};
+        return trace(reflectedRay, depth + 1);
+    }
+
+    thread_local std::mt19937 rng{std::random_device{}()};
+    std::uniform_real_distribution<float> distribution(0.0f, 1.0f);
+    glm::vec3 direct(0.0f);
+    for (const AreaLight& light : lights) {
+        glm::vec3 sum(0.0f);
+        for (int i = 0; i < static_cast<int>(SAMPLES_PER_POINT); i++) {
+            glm::vec3 toLight = light.getRandomPoint() - hit.point;
+            float dist = glm::length(toLight);
+            glm::vec3 L = toLight / dist;
+
+            float cosThetaSurf = glm::dot(hit.normal, L);
+            float cosThetaLight = std::abs(glm::dot(light.tri1.normal, L));
+            if (cosThetaSurf <= 0.0f || cosThetaLight <= 0.0f) continue;             // light is behind the surface
+
+            Ray shadowRay(hit.point + 1e-4f * hit.normal, L, nullptr, true);
+            HitRecord shadowHit;
+            if (intersect(shadowRay, shadowHit) && shadowHit.t < dist -1e-3f)
+                continue;                                // something blocks the light
+
+
+            sum += (mat.rho*mat.color/glm::pi<float>()) * light.intensity * cosThetaSurf*cosThetaLight/(dist*dist);
+
+        }
+        direct+=sum*light.area()/SAMPLES_PER_POINT;
+    }
+
+    if (distribution(rng) > mat.rho) {
+        return direct;
+    }
+    glm::vec3 wi = mat.sampleDiffuse(hit.normal, distribution(rng), distribution(rng));
+    Ray bounce{hit.point +1e-4f*hit.normal, wi, &ray};
+    glm::vec3 indirect = mat.color* trace(bounce, depth, false);
+
+    return direct + indirect;
 }

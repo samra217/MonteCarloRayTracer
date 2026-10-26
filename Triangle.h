@@ -11,6 +11,13 @@ struct Triangle {
     glm::vec3 normal;
     Material material;
 
+
+    /* ..........v2
+     * .         .
+     * .         .
+     * .v0.......v1
+     */
+
     Triangle(glm::vec3 a, glm::vec3 b, glm::vec3 c, const Material& mat)
      : v0(a), v1(b), v2(c),
        normal(glm::normalize(glm::cross(b - a, c - a))),
@@ -42,6 +49,11 @@ struct Triangle {
         return t < eps ? NAN : t;
 
     }
+
+    float area() const {
+        return 0.5f * glm::length(glm::cross(v1 - v0, v2 - v0));
+    }
+
 };
 
 
