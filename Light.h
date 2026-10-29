@@ -31,7 +31,7 @@ struct AreaLight {
         : intensity(intensity), tri1(Triangle(v0, v2, v1, Material(glm::vec3{0.8f,0.8f,0.6f},Material::MaterialType::LightSource))),
         tri2(Triangle(v2, v3, v1, Material(glm::vec3{0.8f,0.8f,0.6f},Material::MaterialType::LightSource))) { }
 
-    glm::vec3 getRandomPoint() const {
+    glm::vec3 getRandomPoint(std::mt19937& rng) const {
         //tri1 or tri2?
         int tri_index = std::rand() %2;
         Triangle* tri;
@@ -41,7 +41,7 @@ struct AreaLight {
         else {
             tri = &tri2;
         }
-        std::mt19937 rng{std::random_device{}()};
+
         std::uniform_real_distribution<float> dist(0.0f, 1.0f);
         float s = dist(rng), t = dist(rng);
         if (s+t > 1.0f) {

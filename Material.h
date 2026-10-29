@@ -13,9 +13,9 @@ struct Material {
     glm::vec3 color;
     enum MaterialType {Lambertian, Mirror, LightSource};
     MaterialType type;
-    float rho; //reflection coefficient 0..1 (1 for perfect mirrors)
 
-    Material(const glm::vec3& color, MaterialType type, float rho = 1) : color(color), type(type), rho(rho) {};
+
+    Material(const glm::vec3& color, MaterialType type) : color(color), type(type) {};
 
     glm::vec3 sampleDiffuse(const glm::vec3& normal, float xi, float yi) const {
         float phi = 2.0f * glm::pi<float>() * xi;
@@ -30,8 +30,8 @@ struct Material {
         }
         else {
             float a = 1/(1+n.z), b = -n.x*n.y*a;
-            T = {1-glm::pow(n.x,2)*a,b,-n.x};
-            B = {b, 1-glm::pow(n.y,2)*a,-n.y};
+            T = {1-n.x*n.x*a,b,-n.x};
+            B = {b, 1-n.y*n.y*a,-n.y};
         }
         return l.x*T+l.y*B+l.z*n;
     }
