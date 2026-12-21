@@ -22,9 +22,12 @@ find_path(STB_INCLUDE_DIRS "stb_image_write.h")
 target_include_directories(BDPT PRIVATE ${STB_INCLUDE_DIRS})
 
 
-find_package(OpenMP REQUIRED)
+# Homebrew keeps libomp outside the default search path
+if(APPLE AND NOT DEFINED OpenMP_ROOT)
+    set(OpenMP_ROOT "/opt/homebrew/opt/libomp")
+endif()
+
+find_package(OpenMP REQUIRED COMPONENTS CXX)
 target_link_libraries(BDPT PRIVATE OpenMP::OpenMP_CXX)
-target_link_options(BDPT PRIVATE -fopenmp)
-target_link_libraries(BDPT PRIVATE gomp)
 
 
