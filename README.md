@@ -6,10 +6,10 @@ This is a system that renders images based on random walks paths take from the c
 
 You need CMake 3.29 or newer, a C++20 compiler with OpenMP support, and the libraries [GLM](https://github.com/g-truc/glm) and [stb](https://github.com/nothings/stb). The steps below install the libraries with [vcpkg](https://github.com/microsoft/vcpkg).
 
-On macOS, the built-in Apple Clang does not support OpenMP out of the box, so use GCC from Homebrew:
+On macOS, install CMake and the OpenMP library with Homebrew. Apple Clang does not include it:
 
 ```bash
-brew install cmake gcc
+brew install cmake libomp
 ```
 
 Then get the code and the libraries:
@@ -25,29 +25,17 @@ git clone https://github.com/microsoft/vcpkg.git ~/vcpkg
 ~/vcpkg/vcpkg install glm stb
 ```
 
-Configure the project on macOS. Change 16 if Homebrew installed another version of GCC:
-
-```bash
-cmake -B cmake-build-release -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_TOOLCHAIN_FILE=$HOME/vcpkg/scripts/buildsystems/vcpkg.cmake \
-  -DCMAKE_C_COMPILER=gcc-16 -DCMAKE_CXX_COMPILER=g++-16 \
-  -DCMAKE_OSX_SYSROOT=$(xcrun --show-sdk-path)
-```
-
-On Linux, GCC is usually the default, so leave out the last two lines:
+Configure, build and run:
 
 ```bash
 cmake -B cmake-build-release -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_TOOLCHAIN_FILE=$HOME/vcpkg/scripts/buildsystems/vcpkg.cmake
-```
-
-Build and run:
-
-```bash
 cmake --build cmake-build-release
 cd cmake-build-release
 ./BDPT
 ```
+
+On a Mac with an Intel processor, add `-DOpenMP_ROOT=/usr/local/opt/libomp` to the first command.
 
 The image is saved as `out.png` in the folder you run the program from (cmake-build-release). 
 To get less noise, raise `RAYS_PER_PIXEL` at the top of `main.cpp` and build again. The render time grows at the same rate.
