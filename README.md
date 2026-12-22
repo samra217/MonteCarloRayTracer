@@ -16,8 +16,8 @@ Then get the code and the libraries:
 
 ```bash
 # Clone the repo
-git clone https://github.com/samra217/MonteCarloRayTracer.git
-cd MonteCarloRayTracer
+git clone https://github.com/samra217/BDPT.git
+cd BDPT
 
 # Install the libraries with vcpkg
 git clone https://github.com/microsoft/vcpkg.git ~/vcpkg
@@ -32,7 +32,7 @@ cmake -B cmake-build-release -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_TOOLCHAIN_FILE=$HOME/vcpkg/scripts/buildsystems/vcpkg.cmake
 cmake --build cmake-build-release
 cd cmake-build-release
-./BDPT
+./MCRT
 ```
 
 On a Mac with an Intel processor, add `-DOpenMP_ROOT=/usr/local/opt/libomp` to the first command.
